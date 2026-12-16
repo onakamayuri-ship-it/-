@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ワクワク未来ボード</title>
+  <style>
+    :root {
+      --bg-color: #f4f9fc;
+      --card-bg: #ffffff;
+      --primary: #5dade2;
+      --primary-light: #ebf5fb;
+      --accent: #f7dc6f;
+      --accent-dark: #d4ac0d;
+      --text-main: #2c3e50;
+      --text-sub: #7f8c8d;
+      --shadow: 0 8px 20px rgba(93, 173, 226, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 90px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: linear-gradient(135deg, #a9dce3 0%, #76b6c4 100%);
+      color: white;
+      padding: 24px 20px 28px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 4px 15px rgba(118, 182, 196, 0.3);
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ガチャエリア */
+    .gacha-box {
+      background: linear-gradient(135deg, #fffdf2 0%, #fef9e7 100%);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(247, 220, 111, 0.2);
+    }
+
+    .gacha-title {
+      font-weight: bold;
+      font-size: 1rem;
+      color: #9a7d0a;
+      margin-bottom: 8px;
+    }
+
+    .gacha-btn {
+      background: linear-gradient(135deg, #f7dc6f 0%, #f4d03f 100%);
+      color: #5d4037;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(244, 208, 63, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .gacha-btn:active {
+      transform: scale(0.96);
+    }
+
+    .gacha-result {
+      margin-top: 14px;
+      background: white;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      display: none;
+      border: 1px solid #f9e79f;
+    }
+
+    .gacha-result h3 {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .gacha-result p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .adopt-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* セクション見出し */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .section-header h2 {
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .station-setting {
+      font-size: 0.75rem;
+      color: var(--primary);
+      background: white;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+    }
+
+    /* 予定カード */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .event-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 170px;
+      background-color: #d6eaf8;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .countdown-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #2980b9;
+      font-weight: bold;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-date {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .card-memo {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .action-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      flex: 1;
+      min-width: 90px;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 9px 10px;
+      border-radius: 12px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-train {
+      background-color: #e8f8f5;
+      color: #117864;
+    }
+
+    .btn-map {
+      background-color: #ebf5fb;
+      color: #2471a3;
+    }
+
+    .btn-web {
+      background-color: #fef9e7;
+      color: #9a7d0a;
+    }
+
+    /* 追加フローティングボタン */
+    .fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      box-shadow: 0 6px 18px rgba(52, 152, 219, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-content h3 {
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d5dbdb;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #eaeded;
+      color: #566573;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>✨ ワクワク未来ボード</h1>
+    <p>次の楽しみがあるから、今日もちょっと頑張れる</p>
+  </header>
+
+  <div class="container">
+    <!-- お出かけ提案ガチャ -->
+    <div class="gacha-box">
+      <div class="gacha-title">🎲 休日マンネリ打破！お出かけガチャ</div>
+      <button class="gacha-btn" onclick="spinGacha()">思いもよらないプランを引く</button>
+      <div class="gacha-result" id="gachaResult">
+        <h3 id="gachaIdeaTitle"></h3>
+        <p id="gachaIdeaDesc"></p>
+        <button class="adopt-btn" onclick="adoptGacha()">＋ このプランを未来ボードに追加する</button>
+      </div>
+    </div>
+
+    <!-- 予定リスト見出し -->
+    <div class="section-header">
+      <h2>📅 これから待っている楽しみ</h2>
+      <button class="station-setting" onclick="setDepartureStation()">出発駅: <span id="currentStation">さがみ野</span></button>
+    </div>
+
+    <!-- 予定カード一覧 -->
+    <div class="card-list" id="cardList"></div>
+  </div>
+
+  <!-- 追加ボタン -->
+  <button class="fab" onclick="openModal()">＋</button>
+
+  <!-- 新規追加モーダル -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal-content">
+      <h3>✨ 新しい楽しみを登録</h3>
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="inputDate" required>
+      </div>
+      <div class="form-group">
+        <label>タイトル（例：横浜でアフタヌーンティー）</label>
+        <input type="text" id="inputTitle" placeholder="ワクワクする予定の名前" required>
+      </div>
+      <div class="form-group">
+        <label>目的地・最寄駅（乗換＆マップ検索用）</label>
+        <input type="text" id="inputPlace" placeholder="例：元町・中華街駅 / 横浜美術館">
+      </div>
+      <div class="form-group">
+        <label>画像URL（空欄ならおしゃれなデフォルト画像）</label>
+        <input type="url" id="inputImg" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label>予約・公式サイトURL（任意）</label>
+        <input type="url" id="inputUrl" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label>楽しみポイント・メモ</label>
+        <textarea id="inputMemo" rows="2" placeholder="食べたいもの、着ていく服など"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+        <button class="btn-save" onclick="saveEvent()">ボードに貼る</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // サンプルの初期データ
+    const defaultEvents = [
+      {
+        id: 1,
+        date: getFutureDate(5),
+        title: "クラシック喫茶で厚切りトースト＆読書",
+        place: "吉祥寺駅",
+        img: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "スマホを置いて、好きな文庫本と手帳だけ持ってゆっくり過ごす休日。"
+      },
+      {
+        id: 2,
+        date: getFutureDate(14),
+        title: "プラネタリウムで星空ヒーリング体験",
+        place: "有楽町駅",
+        img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80",
+        url: "https://planetarium.konicaminolta.jp/",
+        memo: "アロマが香るシートで寝落ち覚悟のリラックスタイム！帰りに美味しい夜ご飯も。"
+      }
+    ];
+
+    // お出かけ提案リスト（好みに合わせてカスタマイズ可能）
+    const gachaIdeas = [
+      {
+        title: "植物園の温室で熱帯カフェ気分＆ボタニカル散歩",
+        place: "新宿御苑前駅",
+        img: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "ガラス張りの大温室で非日常の緑に囲まれたあと、近くのベーカリーでパンを買うプラン。"
+      },
+      {
+        title: "アンティーク雑貨屋めぐり＆異国情緒ランチ",
+        place: "横浜馬車道駅",
+        img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "歴史ある建築を眺めながらお散歩して、お気に入りの小さな雑貨を1つだけお迎えする。"
+      },
+      {
+        title: "日帰り温泉＆岩盤浴でデジタルデトックス",
+        place: "箱根湯本駅",
+        img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "ロマンスカーでちょっとだけ遠出！湯上がりスイーツと美味しい空気で体力を完全回復。"
+      },
+      {
+        title: "美術館の企画展＆ミュージアムカフェで余韻に浸る",
+        place: "上野駅",
+        img: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "展示の世界観に浸ったあと、ポストカードを1枚買ってカフェで感想をメモする。"
+      },
+      {
+        title: "海辺の街でサンセット鑑賞＆シーフードご飯",
+        place: "鎌倉駅",
+        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+        url: "",
+        memo: "夕方前に海辺へ行って空の色が変わるのを眺め、温かいスープやパスタを食べて帰る。"
+      }
+    ];
+
+    let events = JSON.parse(localStorage.getItem('wakuwaku_events')) || defaultEvents;
+    let departureStation = localStorage.getItem('wakuwaku_station') || "さがみ野";
+    let currentGacha = null;
+
+    function getFutureDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function init() {
+      document.getElementById('currentStation').textContent = departureStation;
+      renderEvents();
+    }
+
+    function setDepartureStation() {
+      const newStation = prompt("乗換検索の「出発駅」を入力してください：", departureStation);
+      if (newStation && newStation.trim() !== "") {
+        departureStation = newStation.trim();
+        localStorage.setItem('wakuwaku_station', departureStation);
+        document.getElementById('currentStation').textContent = departureStation;
+        renderEvents();
+      }
+    }
+
+    function spinGacha() {
+      const randomIndex = Math.floor(Math.random() * gachaIdeas.length);
+      currentGacha = gachaIdeas[randomIndex];
+      document.getElementById('gachaIdeaTitle').textContent = "✨ " + currentGacha.title;
+      document.getElementById('gachaIdeaDesc').textContent = `📍場所: ${currentGacha.place} ／ ${currentGacha.memo}`;
+      document.getElementById('gachaResult').style.display = 'block';
+    }
+
+    function adoptGacha() {
+      if (!currentGacha) return;
+      document.getElementById('inputDate').value = getFutureDate(7);
+      document.getElementById('inputTitle').value = currentGacha.title;
+      document.getElementById('inputPlace').value = currentGacha.place;
+      document.getElementById('inputImg').value = currentGacha.img;
+      document.getElementById('inputUrl').value = currentGacha.url;
+      document.getElementById('inputMemo').value = currentGacha.memo;
+      openModal();
+    }
+
+    function calcCountdown(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr);
+      target.setHours(0, 0, 0, 0);
+      const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diff === 0) return "🎉 今日が当日！";
+      if (diff === 1) return "✨ あと 1日！";
+      if (diff > 1) return `⏳ あと ${diff}日`;
+      return "思い出の記録";
+    }
+
+    function renderEvents() {
+      const list = document.getElementById('cardList');
+      list.innerHTML = "";
+
+      // 日付順に並び替え
+      events.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      events.forEach(ev => {
+        const trainUrl = `https://transit.yahoo.co.jp/search/result?from=${encodeURIComponent(departureStation)}&to=${encodeURIComponent(ev.place)}`;
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.place)}`;
+        const fallbackImg = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80";
+
+        const card = document.createElement('div');
+        card.className = 'event-card';
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <img src="${ev.img || fallbackImg}" alt="${ev.title}" onerror="this.src='${fallbackImg}'">
+            <div class="countdown-badge">${calcCountdown(ev.date)}</div>
+            <button class="delete-btn" onclick="deleteEvent(${ev.id})">✕</button>
+          </div>
+          <div class="card-body">
+            <div class="card-date">📅 ${ev.date.replace(/-/g, '/')}</div>
+            <div class="card-title">${ev.title}</div>
+            <div class="card-memo">${ev.memo || ''}</div>
+            <div class="action-links">
+              ${ev.place ? `<a href="${trainUrl}" target="_blank" class="link-btn btn-train">🚃 乗換検索</a>` : ''}
+              ${ev.place ? `<a href="${mapUrl}" target="_blank" class="link-btn btn-map">📍 マップ</a>` : ''}
+              ${ev.url ? `<a href="${ev.url}" target="_blank" class="link-btn btn-web">🎫 予約・詳細</a>` : ''}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function openModal() {
+      if (!document.getElementById('inputDate').value) {
+        document.getElementById('inputDate').value = getFutureDate(7);
+      }
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('addModal').style.display = 'none';
+      document.getElementById('inputTitle').value = '';
+      document.getElementById('inputPlace').value = '';
+      document.getElementById('inputImg').value = '';
+      document.getElementById('inputUrl').value = '';
+      document.getElementById('inputMemo').value = '';
+    }
+
+    function saveEvent() {
+      const date = document.getElementById('inputDate').value;
+      const title = document.getElementById('inputTitle').value.trim();
+      if (!date || !title) {
+        alert("日付とタイトルは必須です！");
+        return;
+      }
+
+      const newEv = {
+        id: Date.now(),
+        date: date,
+        title: title,
+        place: document.getElementById('inputPlace').value.trim(),
+        img: document.getElementById('inputImg').value.trim(),
+        url: document.getElementById('inputUrl').value.trim(),
+        memo: document.getElementById('inputMemo').value.trim()
+      };
+
+      events.push(newEv);
+      localStorage.setItem('wakuwaku_events', JSON.stringify(events));
+      closeModal();
+      renderEvents();
+    }
+
+    function deleteEvent(id) {
+      if (confirm("この予定をボードから消しますか？")) {
+        events = events.filter(e => e.id !== id);
+        localStorage.setItem('wakuwaku_events', JSON.stringify(events));
+        renderEvents();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
