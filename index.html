@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>LIFE QUEST</title>
+<meta name="claude:search" content="生活改善を楽しく続ける人生育成RPG風の習慣管理アプリ。パーティー・運動・食事・お金・幸福度を記録して経験値を稼ぎ、レベルアップや街づくりを楽しむ。アイボリー基調のコージーゲーム調デザイン。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIFE QUEST"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8fc77f">
+<style>
+:root{--bg:#faf5e8;--card:#fffdf6;--ink:#3b3a30;--mute:#8a8570;--line:#e8e0c8;--gold:#d9a521;--green:#8fb98b;--blue:#6fa3d8;--pink:#e89bb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#26261f;--card:#302f26;--ink:#f1ecd8;--mute:#a8a28a;--line:#454333;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#26261f;--card:#302f26;--ink:#f1ecd8;--mute:#a8a28a;--line:#454333;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+#app{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #0000000a}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.g{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.mute{color:var(--mute);font-size:12px}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:9px;transition:width .5s}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:8px 12px;background:var(--green);color:#1f2a1d;cursor:pointer;white-space:nowrap}
+button.s{background:var(--line);color:var(--ink)}button.d{background:#e9b4b4;color:#4a1f1f}button.gold{background:var(--gold);color:#2e2300}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;color:var(--mute);flex:1;max-width:110px;padding:4px;font-size:11px;border-radius:10px;white-space:nowrap}nav button.on{color:var(--ink);background:var(--line)}nav b{display:block;font-size:20px}
+.q{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.q:last-child{border:0}.q.done .n{text-decoration:line-through;opacity:.5}
+.tag{font-size:10px;padding:1px 7px;border-radius:8px;background:var(--line);white-space:nowrap}.MINI{background:#dcebd9}.STANDARD{background:#d6e6f6}.CHALLENGE{background:#f6dbe3}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips button{white-space:nowrap}.chips .on{background:var(--gold)}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--gold);color:#2e2300;padding:10px 20px;border-radius:30px;font-weight:700;z-index:20;animation:up 1.6s forwards;pointer-events:none;white-space:nowrap}
+@keyframes up{0%{opacity:0;transform:translate(-50%,20px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+#lv{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:30}#lv div{background:var(--card);border-radius:24px;padding:30px;text-align:center;animation:pop .5s}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}.chk input{width:auto}
+button:disabled{opacity:.6;cursor:default}
+
+/* ---- Witch's Forest: picture-book redesign ---- */
+:root{--bg:#f4f0df;--card:#fffaf0;--ink:#403b32;--mute:#918675;--line:#e6dcc4;--gold:#e7b84f;--green:#789d70;--blue:#8baec0;--pink:#d99bad}
+body{background:radial-gradient(ellipse at 12% 4%,#fff9e9 0,transparent 34%),linear-gradient(180deg,#edf1df 0,#f4f0df 48%,#f4f0df 100%);font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif}
+#app{max-width:760px;padding:12px 13px 104px}
+.card{border:1.5px solid #e7dcc5;border-radius:22px;background:rgba(255,251,241,.96);box-shadow:0 5px 0 #e8dfca,0 9px 22px #5d503012;padding:16px;margin:14px 0}
+h2{font-size:16px;letter-spacing:.03em}
+button,.btn{border-radius:16px;box-shadow:0 3px 0 rgba(65,77,48,.13);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active,.btn:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 rgba(65,77,48,.12);filter:saturate(1.15)}
+button:focus-visible{outline:3px solid #d6ad56;outline-offset:3px}
+nav{background:rgba(255,250,239,.96);backdrop-filter:blur(14px);border-top:1px solid #e4dac4;box-shadow:0 -7px 24px #54452a12;padding-top:8px}
+nav button{font-size:10px;transition:transform .18s ease,color .18s ease}
+nav button b{font-size:21px;filter:drop-shadow(0 2px 1px #594a2818)}
+nav button.on{background:#e9eedf;color:#496746;transform:translateY(-3px)}
+.bar{height:11px;background:#eae2d0;border:1px solid #e1d7c2}
+.bar i{background:linear-gradient(90deg,#91bd83,#e9c46a,#e8a4b4);box-shadow:0 0 10px #e7c36a66}
+.tag{background:#f1e8d4;color:#76654a;border:1px solid #e7dcc5;padding:3px 9px}
+#toast{box-shadow:0 7px 24px #5b472744;border:2px solid #fff4d5;animation:toastMagic 1.7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes toastMagic{0%{opacity:0;transform:translate(-50%,25px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.06)}30%{transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-48px) scale(.96)}}
+#lv>div{border:3px solid #f0dca8;box-shadow:0 18px 70px #201b1680;background:linear-gradient(145deg,#fffdf5,#f8edda)}
+
+/* ---- 5-Tier Dream Hierarchy & Achievement XP UI ---- */
+.ach-hero{display:grid;gap:12px}
+.ach-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ach-lv{font-size:20px;font-weight:800;color:var(--ink);white-space:nowrap}
+.ach-bar{height:13px}
+.ach-note{font-size:12.5px;line-height:1.75;color:var(--mute);margin:0}
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.filter-bar input{flex:1;min-width:180px;max-width:280px}
+.dream-card{border:1.5px solid #e2d7be;border-left:6px solid var(--gold);border-radius:22px;background:var(--card);padding:16px;margin:14px 0;box-shadow:0 5px 0 #e6ddc8,0 10px 22px #5d503010}
+.dream-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dream-toggle{display:flex;align-items:center;gap:10px;background:none;box-shadow:none;padding:0;text-align:left;color:var(--ink);flex:1;min-width:0}
+.dream-toggle:active{transform:none;box-shadow:none}
+.dream-title{font-size:18px;font-weight:700;color:var(--ink);line-height:1.4;white-space:normal}
+.pct-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#efe7d3;color:var(--ink);white-space:nowrap}
+.dream-bar{height:12px;margin:10px 0 6px}
+.dream-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ghost-add{background:#f3ece0;color:var(--ink);border:1px dashed #d3c6ab;box-shadow:none;padding:5px 10px;font-size:12px;border-radius:12px}
+.ghost-add.sm{padding:3px 8px;font-size:11.5px}
+
+.goal-box{border:1px solid var(--line);border-radius:16px;background:#fffdf8;padding:12px 14px;margin-top:12px}
+.goal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal-toggle{display:flex;align-items:center;gap:8px;background:none;box-shadow:none;padding:0;color:var(--ink);flex:1;min-width:0;text-align:left}
+.goal-toggle:active{transform:none;box-shadow:none}
+.goal-title{font-size:16px;font-weight:700;color:var(--ink);white-space:normal}
+.goal-meta{font-size:12px;color:var(--mute);margin:3px 0 6px 26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-bar{height:7px;margin:6px 0 8px}
+
+.tree-tasks{margin-top:8px;padding-left:10px;border-left:2px dashed #d9ceb4}
+.task-row{position:relative;padding:8px 0 8px 14px;border-bottom:1px dashed #ece4d0}
+.task-row:last-child{border-bottom:0}
+.task-row::before{content:"";position:absolute;left:0;top:17px;width:10px;border-top:2px solid #d4c8ae}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.task-title{font-size:15px;font-weight:600;color:var(--ink);white-space:normal}
+.task-bar{height:5px;width:96px;display:inline-block;vertical-align:middle;margin-right:6px}
+
+.tree-subtasks{margin-top:6px;padding-left:14px;border-left:1.5px solid #e1d7c0}
+.sub-row{position:relative;padding:5px 0 5px 12px}
+.sub-row::before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-left:1.5px solid #d7ccb4;border-bottom:1.5px solid #d7ccb4;border-bottom-left-radius:4px}
+.sub-title{font-size:13.5px;font-weight:500;color:var(--ink);white-space:normal}
+
+.tree-subsubs{margin-top:4px;padding-left:14px;border-left:1px dotted #dfd5be}
+.subsub-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0 3px 10px}
+.subsub-title{font-size:13px;font-weight:400;color:var(--ink);white-space:normal}
+.is-done{text-decoration:line-through;color:var(--mute)!important;opacity:.75}
+
+.round-check{width:18px;height:18px;min-width:18px;border-radius:999px;border:2px solid var(--green);background:transparent;box-shadow:none;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.round-check.on{background:var(--green);border-color:var(--green)}
+.mini-check{width:15px;height:15px;min-width:15px;border-radius:5px;border:1.5px solid var(--blue);background:transparent;box-shadow:none;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.mini-check.on{background:var(--blue);border-color:var(--blue)}
+
+/* ⋯ action menu */
+.more-menu{position:relative;display:inline-block}
+.more-menu summary{list-style:none;cursor:pointer;padding:2px 8px;border-radius:10px;color:var(--mute);font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;user-select:none}
+.more-menu summary::-webkit-details-marker{display:none}
+.more-menu[open] summary,.more-menu summary:hover{background:#efe7d3;color:var(--ink)}
+.more-pop{position:absolute;right:0;top:100%;margin-top:4px;min-width:118px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 24px #3b352524;padding:4px;z-index:12;display:flex;flex-direction:column;gap:2px}
+.more-pop button{background:none;box-shadow:none;text-align:left;padding:7px 10px;border-radius:10px;font-size:12.5px;color:var(--ink)}
+.more-pop button:hover{background:#f1e8d4}
+.more-pop button.danger{color:#9b2c2c}
+.xp-badge{font-size:10.5px;color:#6c5820;background:#fdf0c8;border:1px solid #ebd38c;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.inline-add{display:flex;gap:6px;margin-top:8px;align-items:center}
+.inline-add input{padding:6px 10px;font-size:13px}
+</style></head><body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="lv" style="display:none" onclick="this.style.display='none'"><div></div></div>
+<script>
+const ACH_XP = {
+  subsubtask: 10,
+  subtask: 30,
+  task: 80,
+  goal: 200,
+  dream: 500
+};
+
+const uid = () => 'id_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const DEF = () => ({
+  tab: 'goals',
+  filter: 'all', // all | active | done
+  search: '',
+  achieveXp: 0,
+  dreams: [
+    {
+      id: uid(),
+      title: 'ゆずと物語が交差する、静かな創作の拠点をつくる',
+      collapsed: false,
+      xpGranted: false,
+      goals: [
+        {
+          id: uid(),
+          title: '文学フリマ向けZINEを完成させる',
+          note: '期限: 2027年春 / 寄稿・レイアウト確認',
+          collapsed: false,
+          xpGranted: false,
+          tasks: [
+            {
+              id: uid(),
+              title: '本文エッセイの推敲と構成',
+              collapsed: false,
+              xpGranted: false,
+              subtasks: [
+                {
+                  id: uid(),
+                  title: '導入と結びのトーン統一',
+                  collapsed: false,
+                  xpGranted: false,
+                  subSubtasks: [
+                    { id: uid(), title: '第1章の語尾を整える', done: true, xpGranted: true },
+                    { id: uid(), title: 'あとがき草案を書く', done: false, xpGranted: false }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  legacyGoals: []
+});
+
+const STORAGE_KEY = 'life_quest_state_v1';
+
+function migrateState(raw) {
+  const base = DEF();
+  if (!raw || typeof raw !== 'object') return base;
+  const st = Object.assign(base, raw);
+  if (!['goals', 'home'].includes(st.tab)) st.tab = 'goals';
+  if (!['all', 'active', 'done'].includes(st.filter)) st.filter = 'all';
+  st.achieveXp = Number(st.achieveXp) || 0;
+
+  // 既に5階層 dreams がある場合
+  if (Array.isArray(st.dreams) && st.dreams.length) {
+    st.dreams = st.dreams.map(d => ({
+      id: d.id || uid(),
+      title: d.title || '無題の夢',
+      collapsed: Boolean(d.collapsed),
+      xpGranted: Boolean(d.xpGranted),
+      goals: (Array.isArray(d.goals) ? d.goals : []).map(g => ({
+        id: g.id || uid(),
+        title: g.title || '無題の目標',
+        note: g.note || '',
+        collapsed: Boolean(g.collapsed),
+        xpGranted: Boolean(g.xpGranted),
+        tasks: (Array.isArray(g.tasks) ? g.tasks : []).map(t => ({
+          id: t.id || uid(),
+          title: t.title || '無題のタスク',
+          collapsed: Boolean(t.collapsed),
+          xpGranted: Boolean(t.xpGranted),
+          subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).map(s => ({
+            id: s.id || uid(),
+            title: s.title || '無題のサブタスク',
+            collapsed: Boolean(s.collapsed),
+            xpGranted: Boolean(s.xpGranted),
+            subSubtasks: (Array.isArray(s.subSubtasks) ? s.subSubtasks : []).map(ss => ({
+              id: ss.id || uid(),
+              title: ss.title || '無題のサブサブタスク',
+              done: Boolean(ss.done),
+              xpGranted: Boolean(ss.xpGranted)
+            }))
+          }))
+        }))
+      }))
+    }));
+    return st;
+  }
+
+  // 旧4階層データ（goals -> tasks -> subtasks -> subSubtasks）があれば「未分類の夢」へ変換
+  if (Array.isArray(raw.goals) && raw.goals.length) {
+    st.dreams = [{
+      id: uid(),
+      title: '未分類の夢',
+      collapsed: false,
+      xpGranted: false,
+      goals: raw.goals.map(g => ({
+        id: g.id || uid(),
+        title: g.title || '目標',
+        note: g.note || '旧データから移行',
+        collapsed: Boolean(g.collapsed),
+        xpGranted: Boolean(g.xpGranted),
+        tasks: (Array.isArray(g.tasks) ? g.tasks : []).map(t => ({
+          id: t.id || uid(),
+          title: t.title || 'タスク',
+          collapsed: Boolean(t.collapsed),
+          xpGranted: Boolean(t.xpGranted),
+          subtasks: (Array.isArray(t.subtasks) ? t.subtasks : []).map(s => ({
+            id: s.id || uid(),
+            title: s.title || 'サブタスク',
+            collapsed: Boolean(s.collapsed),
+            xpGranted: Boolean(s.xpGranted),
+            subSubtasks: (Array.isArray(s.subSubtasks) ? s.subSubtasks : []).map(ss => ({
+              id: ss.id || uid(),
+              title: ss.title || 'サブサブタスク',
+              done: Boolean(ss.done),
+              xpGranted: Boolean(ss.xpGranted)
+            }))
+          }))
+        }))
+      }))
+    }];
+  }
+  return st;
+}
+
+let S = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    return migrateState(saved);
+  } catch {
+    return DEF();
+  }
+})();
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch {}
+}
+
+function toast(msg) {
+  const old = document.getElementById('toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+// ---- 自動計算（0〜100） ----
+const subsubPct = ss => ss.done ? 100 : 0;
+function subtaskPct(s) {
+  const list = s.subSubtasks || [];
+  if (!list.length) return s.xpGranted ? 100 : 0;
+  return Math.round(list.reduce((a, b) => a + subsubPct(b), 0) / list.length);
+}
+function taskPct(t) {
+  const list = t.subtasks || [];
+  if (!list.length) return t.xpGranted ? 100 : 0;
+  return Math.round(list.reduce((a, b) => a + subtaskPct(b), 0) / list.length);
+}
+function goalPct(g) {
+  const list = g.tasks || [];
+  if (!list.length) return g.xpGranted ? 100 : 0;
+  return Math.round(list.reduce((a, b) => a + taskPct(b), 0) / list.length);
+}
+function dreamPct(d) {
+  const list = d.goals || [];
+  if (!list.length) return d.xpGranted ? 100 : 0;
+  return Math.round(list.reduce((a, b) => a + goalPct(b), 0) / list.length);
+}
+
+// ---- 達成力XP連動（初回100%で加算、重複防止、解除時減算なし） ----
+function syncAchievementXp(silent = false) {
+  let gained = 0;
+  const grant = (node, tier) => {
+    if (!node.xpGranted) {
+      node.xpGranted = true;
+      gained += ACH_XP[tier];
+    }
+  };
+
+  for (const d of S.dreams) {
+    for (const g of d.goals) {
+      for (const t of g.tasks) {
+        for (const s of t.subtasks) {
+          for (const ss of s.subSubtasks) {
+            if (subsubPct(ss) === 100) grant(ss, 'subsubtask');
+          }
+          if (subtaskPct(s) === 100) grant(s, 'subtask');
+        }
+        if (taskPct(t) === 100) grant(t, 'task');
+      }
+      if (goalPct(g) === 100) grant(g, 'goal');
+    }
+    if (dreamPct(d) === 100) grant(d, 'dream');
+  }
+
+  if (gained > 0) {
+    const prevLv = achieveLv(S.achieveXp);
+    S.achieveXp += gained;
+    const nextLv = achieveLv(S.achieveXp);
+    if (!silent) toast(`達成力 +${gained}XP！`);
+    if (nextLv > prevLv && !silent) {
+      const box = document.querySelector('#lv div');
+      box.innerHTML = `<div style="font-size:46px">✨</div><h2>達成力 Lv.${nextLv} 到達！</h2><p class="mute">積み上げが力になりました。</p><button onclick="document.getElementById('lv').style.display='none'">つづける</button>`;
+      document.getElementById('lv').style.display = 'flex';
+    }
+  }
+}
+
+function achieveLv(xp) { return Math.floor(xp / 250) + 1; }
+function achieveInLv(xp) { return xp % 250; }
+
+// ---- フィルタリング ----
+function matchFilter(pct) {
+  if (S.filter === 'active') return pct < 100;
+  if (S.filter === 'done') return pct === 100;
+  return true;
+}
+function matchSearch(text) {
+  const q = (S.search || '').trim().toLowerCase();
+  if (!q) return true;
+  return String(text || '').toLowerCase().includes(q);
+}
+
+// ---- 操作ハンドラ ----
+function setTab(t) { S.tab = t; save(); render(); }
+function setFilter(f) { S.filter = f; save(); render(); }
+function setSearch(v) { S.search = v; save(); render(); }
+
+function addDream() {
+  const inp = document.getElementById('newDreamTitle');
+  const title = (inp?.value || '').trim();
+  if (!title) return toast('夢のタイトルを入力してください');
+  S.dreams.unshift({ id: uid(), title, collapsed: false, xpGranted: false, goals: [] });
+  save(); render();
+}
+
+function addGoal(dreamId) {
+  const title = prompt('新しい目標を入力してください');
+  if (!title || !title.trim()) return;
+  const note = prompt('期限やメモ（任意・1行）') || '';
+  const d = S.dreams.find(x => x.id === dreamId);
+  if (!d) return;
+  d.collapsed = false;
+  d.goals.push({ id: uid(), title: title.trim(), note: note.trim(), collapsed: false, xpGranted: false, tasks: [] });
+  save(); render();
+}
+
+function addTask(dreamId, goalId) {
+  const title = prompt('新しいタスクを入力してください');
+  if (!title || !title.trim()) return;
+  const g = S.dreams.find(x => x.id === dreamId)?.goals.find(x => x.id === goalId);
+  if (!g) return;
+  g.collapsed = false;
+  g.tasks.push({ id: uid(), title: title.trim(), collapsed: false, xpGranted: false, subtasks: [] });
+  save(); render();
+}
+
+function addSubtask(dreamId, goalId, taskId) {
+  const title = prompt('新しいサブタスクを入力してください');
+  if (!title || !title.trim()) return;
+  const t = S.dreams.find(x => x.id === dreamId)?.goals.find(x => x.id === goalId)?.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  t.collapsed = false;
+  t.subtasks.push({ id: uid(), title: title.trim(), collapsed: false, xpGranted: false, subSubtasks: [] });
+  save(); render();
+}
+
+function addSubSubtask(dreamId, goalId, taskId, subId) {
+  const title = prompt('新しいサブサブタスクを入力してください');
+  if (!title || !title.trim()) return;
+  const s = S.dreams.find(x => x.id === dreamId)?.goals.find(x => x.id === goalId)?.tasks.find(x => x.id === taskId)?.subtasks.find(x => x.id === subId);
+  if (!s) return;
+  s.collapsed = false;
+  s.subSubtasks.push({ id: uid(), title: title.trim(), done: false, xpGranted: false });
+  save(); render();
+}
+
+function editNode(path, currentTitle) {
+  const next = prompt('名称を編集', currentTitle);
+  if (next === null || !next.trim()) return;
+  const node = resolveNode(path);
+  if (node) { node.title = next.trim(); save(); render(); }
+}
+
+function deleteNode(path) {
+  if (!confirm('この項目を削除しますか？（配下も削除されます）')) return;
+  const { parentList, index } = resolveParent(path);
+  if (parentList && index > -1) {
+    parentList.splice(index, 1);
+    save(); render();
+  }
+}
+
+function toggleCollapse(path) {
+  const node = resolveNode(path);
+  if (node) { node.collapsed = !node.collapsed; save(); render(); }
+}
+
+function toggleSubSubDone(dreamId, goalId, taskId, subId, subsubId) {
+  const ss = S.dreams.find(x => x.id === dreamId)
+    ?.goals.find(x => x.id === goalId)
+    ?.tasks.find(x => x.id === taskId)
+    ?.subtasks.find(x => x.id === subId)
+    ?.subSubtasks.find(x => x.id === subsubId);
+  if (!ss) return;
+  ss.done = !ss.done;
+  // 100%未満に戻してもXP減算は行わず、再達成時の重複付与もxpGrantedで防止
+  syncAchievementXp(false);
+  save(); render();
+}
+
+function resolveParent(path) {
+  const parts = path.split(':');
+  const dIdx = S.dreams.findIndex(x => x.id === parts[0]);
+  if (parts.length === 1) return { parentList: S.dreams, index: dIdx };
+  const d = S.dreams[dIdx]; if (!d) return {};
+  const gIdx = d.goals.findIndex(x => x.id === parts[1]);
+  if (parts.length === 2) return { parentList: d.goals, index: gIdx };
+  const g = d.goals[gIdx]; if (!g) return {};
+  const tIdx = g.tasks.findIndex(x => x.id === parts[2]);
+  if (parts.length === 3) return { parentList: g.tasks, index: tIdx };
+  const t = g.tasks[tIdx]; if (!t) return {};
+  const sIdx = t.subtasks.findIndex(x => x.id === parts[3]);
+  if (parts.length === 4) return { parentList: t.subtasks, index: sIdx };
+  const s = t.subtasks[sIdx]; if (!s) return {};
+  const ssIdx = s.subSubtasks.findIndex(x => x.id === parts[4]);
+  return { parentList: s.subSubtasks, index: ssIdx };
+}
+function resolveNode(path) {
+  const { parentList, index } = resolveParent(path);
+  return (parentList && index > -1) ? parentList[index] : null;
+}
+
+function moreMenu(path, title) {
+  return `<details class="more-menu">
+    <summary aria-label="操作メニュー">⋯</summary>
+    <div class="more-pop">
+      <button onclick="editNode('${path}', '${esc(title)}')">名称を編集</button>
+      <button class="danger" onclick="deleteNode('${path}')">削除</button>
+    </div>
+  </details>`;
+}
+
+function renderGoalsTab() {
+  const lv = achieveLv(S.achieveXp);
+  const inLv = achieveInLv(S.achieveXp);
+  const avgDream = S.dreams.length
+    ? Math.round(S.dreams.reduce((a, d) => a + dreamPct(d), 0) / S.dreams.length)
+    : 0;
+
+  let html = `
+    <div class="card ach-hero">
+      <div class="ach-top">
+        <div>
+          <div class="mute">達成力ステータス</div>
+          <div class="ach-lv">🏆 達成力 Lv.${lv} <span class="mute">（累計 ${S.achieveXp} XP / 全体平均 ${avgDream}%）</span></div>
+        </div>
+        <span class="tag">初回100%で加算・解除減算なし</span>
+      </div>
+      <div class="bar ach-bar"><i style="width:${(inLv / 250) * 100}%"></i></div>
+      <p class="ach-note">
+        加算目安：サブサブ +${ACH_XP.subsubtask} / サブ +${ACH_XP.subtask} / タスク +${ACH_XP.task} / 目標 +${ACH_XP.goal} / 夢 +${ACH_XP.dream} XP。<br>
+        チェック解除で100%未満に戻った場合はXPを減算せず、再達成時の重複付与も防止します。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>✨ 新しい「夢」を追加</h2>
+      <div class="row">
+        <input id="newDreamTitle" placeholder="例：北川村ゆずの魅力を伝えるZINEとレシピ集を形にする" onkeydown="if(event.key==='Enter')addDream()">
+        <button onclick="addDream()">追加</button>
+      </div>
+      <div class="filter-bar">
+        <div class="chips">
+          <button class="s ${S.filter==='all'?'on':''}" onclick="setFilter('all')">すべて</button>
+          <button class="s ${S.filter==='active'?'on':''}" onclick="setFilter('active')">進行中</button>
+          <button class="s ${S.filter==='done'?'on':''}" onclick="setFilter('done')">達成済み</button>
+        </div>
+        <input type="search" value="${esc(S.search)}" placeholder="夢・目標・タスクを検索" oninput="setSearch(this.value)">
+      </div>
+    </div>
+  `;
+
+  const visibleDreams = S.dreams.filter(d => {
+    const dp = dreamPct(d);
+    const hit = matchSearch(d.title) || d.goals.some(g =>
+      matchSearch(g.title) || matchSearch(g.note) || g.tasks.some(t =>
+        matchSearch(t.title) || t.subtasks.some(s =>
+          matchSearch(s.title) || s.subSubtasks.some(ss => matchSearch(ss.title))
+        )
+      )
+    );
+    return hit && (S.search.trim() ? true : matchFilter(dp));
+  });
+
+  if (!visibleDreams.length) {
+    html += `<div class="card"><p class="mute" style="margin:0">条件に一致する「夢」がありません。上の入力欄から追加してみてください。</p></div>`;
+    return html;
+  }
+
+  for (const d of visibleDreams) {
+    const dp = dreamPct(d);
+    const dPath = d.id;
+    html += `<section class="dream-card">
+      <div class="dream-head">
+        <button class="dream-toggle" onclick="toggleCollapse('${dPath}')">
+          <span class="mute">${d.collapsed ? '▸' : '▾'}</span>
+          <span class="dream-title">${esc(d.title)}</span>
+        </button>
+        <div class="row">
+          ${d.xpGranted ? '<span class="xp-badge">XP済</span>' : ''}
+          <span class="pct-pill">${dp}%</span>
+          ${moreMenu(dPath, d.title)}
+        </div>
+      </div>
+      <div class="bar dream-bar"><i style="width:${dp}%"></i></div>
+      <div class="dream-actions">
+        <button class="ghost-add" onclick="addGoal('${d.id}')">+ 目標</button>
+        <span class="mute">目標 ${d.goals.length}件</span>
+      </div>
+    `;
+
+    if (!d.collapsed) {
+      for (const g of d.goals) {
+        const gp = goalPct(g);
+        const gPath = `${d.id}:${g.id}`;
+        html += `<div class="goal-box">
+          <div class="goal-head">
+            <button class="goal-toggle" onclick="toggleCollapse('${gPath}')">
+              <span class="mute">${g.collapsed ? '▸' : '▾'}</span>
+              <span class="goal-title">${esc(g.title)}</span>
+            </button>
+            <div class="row">
+              ${g.xpGranted ? '<span class="xp-badge">XP済</span>' : ''}
+              <span class="pct-pill">${gp}%</span>
+              ${moreMenu(gPath, g.title)}
+            </div>
+          </div>
+          ${g.note ? `<div class="goal-meta">${esc(g.note)}</div>` : ''}
+          <div class="bar goal-bar"><i style="width:${gp}%"></i></div>
+          <div class="row" style="flex-wrap:wrap">
+            <button class="ghost-add sm" onclick="addTask('${d.id}','${g.id}')">+ タスク</button>
+          </div>
+        `;
+
+        if (!g.collapsed) {
+          html += `<div class="tree-tasks">`;
+          for (const t of g.tasks) {
+            const tp = taskPct(t);
+            const tPath = `${d.id}:${g.id}:${t.id}`;
+            html += `<div class="task-row">
+              <div class="task-head">
+                <button class="goal-toggle" onclick="toggleCollapse('${tPath}')">
+                  <span class="round-check ${tp===100?'on':''}">${tp===100?'✓':''}</span>
+                  <span class="task-title ${tp===100?'is-done':''}">${esc(t.title)}</span>
+                </button>
+                <div class="row">
+                  <span class="bar task-bar"><i style="width:${tp}%"></i></span>
+                  <span class="mute" style="font-weight:700">${tp}%</span>
+                  ${moreMenu(tPath, t.title)}
+                </div>
+              </div>
+              <div class="row" style="margin-top:6px;padding-left:26px">
+                <button class="ghost-add sm" onclick="addSubtask('${d.id}','${g.id}','${t.id}')">+ サブタスク</button>
+              </div>
+            `;
+
+            if (!t.collapsed) {
+              html += `<div class="tree-subtasks">`;
+              for (const s of t.subtasks) {
+                const sp = subtaskPct(s);
+                const sPath = `${d.id}:${g.id}:${t.id}:${s.id}`;
+                html += `<div class="sub-row">
+                  <div class="task-head">
+                    <button class="goal-toggle" onclick="toggleCollapse('${sPath}')">
+                      <span class="mini-check ${sp===100?'on':''}">${sp===100?'✓':''}</span>
+                      <span class="sub-title ${sp===100?'is-done':''}">${esc(s.title)}</span>
+                    </button>
+                    <div class="row">
+                      <span class="mute">${sp}%</span>
+                      ${moreMenu(sPath, s.title)}
+                    </div>
+                  </div>
+                  <div class="row" style="margin-top:4px;padding-left:22px">
+                    <button class="ghost-add sm" onclick="addSubSubtask('${d.id}','${g.id}','${t.id}','${s.id}')">+ サブサブタスク</button>
+                  </div>
+                `;
+
+                if (!s.collapsed) {
+                  html += `<div class="tree-subsubs">`;
+                  for (const ss of s.subSubtasks) {
+                    const ssPath = `${d.id}:${g.id}:${t.id}:${s.id}:${ss.id}`;
+                    html += `<div class="subsub-row">
+                      <button class="goal-toggle" onclick="toggleSubSubDone('${d.id}','${g.id}','${t.id}','${s.id}','${ss.id}')">
+                        <span class="mini-check ${ss.done?'on':''}">${ss.done?'✓':''}</span>
+                        <span class="subsub-title ${ss.done?'is-done':''}">${esc(ss.title)}</span>
+                      </button>
+                      ${moreMenu(ssPath, ss.title)}
+                    </div>`;
+                  }
+                  html += `</div>`;
+                }
+                html += `</div>`;
+              }
+              html += `</div>`;
+            }
+            html += `</div>`;
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+    }
+    html += `</section>`;
+  }
+  return html;
+}
+
+function renderHomeTab() {
+  const lv = achieveLv(S.achieveXp);
+  return `<div class="card">
+    <h2>🏡 LIFE QUEST ホーム</h2>
+    <p class="mute" style="margin:0 0 10px">現在の達成力：<b>Lv.${lv}（${S.achieveXp} XP）</b></p>
+    <button onclick="setTab('goals')">🎯 目標ツリーを開く</button>
+  </div>`;
+}
+
+function render() {
+  syncAchievementXp(true);
+  const app = document.getElementById('app');
+  app.innerHTML = S.tab === 'goals' ? renderGoalsTab() : renderHomeTab();
+
+  const nav = document.getElementById('nav');
+  nav.innerHTML = `
+    <button class="${S.tab==='goals'?'on':''}" onclick="setTab('goals')"><b>🎯</b>目標</button>
+    <button class="${S.tab==='home'?'on':''}" onclick="setTab('home')"><b>🏡</b>ホーム</button>
+  `;
+}
+
+render();
+</script></body></html>
